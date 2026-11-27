@@ -26,6 +26,7 @@ scripts you run by hand.
 | `viz_score_distribution.py` | Plot the normal-vs-abnormal score distribution. |
 | `gui_smoke_test.py` | End-to-end smoke test of the GUI engine layer. |
 | `verify_submission.py` | Verify the CLI submission packaging path. |
+| `push_fork.py` | Create this fork's GitHub repository and push it (needs a `GITHUB_TOKEN`). |
 
 ## Dataset & weights
 
@@ -63,3 +64,26 @@ Run them from the repository root:
 
 > The weight converter needs `safetensors`; the DLL auditor needs `pefile`:
 > `uv pip install safetensors pefile`.
+
+## Working with the upstream
+
+This repository is a fork of `LukasRoom/SuperADD`. The two remotes are:
+
+| Remote | Points at | Purpose |
+|--------|-----------|---------|
+| `origin` | this fork | Where your work is pushed |
+| `upstream` | `LukasRoom/SuperADD` | The original project |
+
+To pull in the upstream's changes:
+
+```powershell
+git fetch upstream
+git merge upstream/main
+```
+
+To create the fork's own GitHub repository (once) and push it:
+
+```powershell
+$env:GITHUB_TOKEN = 'ghp_...'   # a token with the 'repo' scope
+.\.venv\Scripts\python.exe tools\push_fork.py
+```
