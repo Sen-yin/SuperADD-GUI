@@ -70,7 +70,7 @@ def request(method: str, path: str, tok: str, body: dict | None = None):
 def run(*args: str) -> None:
     """Run a git command, failing loudly."""
     print("+", " ".join(args))
-    result = subprocess.run(args, capture_output=True, text=True)
+    result = subprocess.run(args, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         sys.stderr.write(result.stdout + result.stderr)
         raise SystemExit(f"git {' '.join(args)} failed")
