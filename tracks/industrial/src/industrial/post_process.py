@@ -1,5 +1,7 @@
 import numpy as np
 import cv2
+from functools import lru_cache
+
 
 def create_line_kernel(radius: int, angle_deg: float, thickness: int=1) -> np.ndarray:
     """
@@ -25,6 +27,29 @@ def create_line_kernel(radius: int, angle_deg: float, thickness: int=1) -> np.nd
 
     return kernel
 
+
+@lru_cache(maxsize=32)
+def _closing_kernels(radius: int, n_angles: int) -> tuple:
+    """Build (and cache) the line kernels used by the multi-oriented closing.
+
+    The kernels depend only on the radius and the number of angles — never
+    on the image or the threshold. Rebuilding them for every call is pure
+    overhead: with the default 16 angles that is 48 ``cv2`` calls per image,
+    and the GUI re-thresholds every cached image on each slider step.
+
+    Returns:
+        A tuple of ``(kernel1, kernel2)`` pairs, one per angle.
+    """
+    kernel_line_thick = np.ones((2, 2), dtype=np.uint8)
+    pairs = []
+    for i in range(n_angles):
+        angle = 180.0 * i / n_angles
+        kernel1 = create_line_kernel(radius, angle, thickness=2)
+        kernel2 = cv2.morphologyEx(kernel1, cv2.MORPH_DILATE, kernel_line_thick)
+        pairs.append((kernel1, kernel2))
+    return tuple(pairs)
+
+
 def multi_oriented_closing(img: np.ndarray, threshold: float, radius: int, n_angles: int = 8,
                            lower_factor: float = None, padding: bool = True) -> np.ndarray:
     """
@@ -39,14 +64,9 @@ def multi_oriented_closing(img: np.ndarray, threshold: float, radius: int, n_ang
     if padding:
         img_thres = np.pad(img_thres, pad_width=pad_width, mode='constant', constant_values=0)
 
-    kernel_line_thick = np.ones((2, 2), dtype=np.uint8)
-
     # Angles from 0 to <180 degrees (180 is redundant with 0 for a line)
-    for i in range(n_angles):
+    for kernel1, kernel2 in _closing_kernels(radius, n_angles):
         img_gray_ = img_thres.copy()
-        angle = 180.0 * i / n_angles
-        kernel1 = create_line_kernel(radius, angle, thickness=2)
-        kernel2 = cv2.morphologyEx(kernel1, cv2.MORPH_DILATE, kernel_line_thick)
         eroded = cv2.morphologyEx(img_gray_, cv2.MORPH_DILATE, kernel2)
         closed = cv2.morphologyEx(eroded, cv2.MORPH_ERODE, kernel1)
         img_closed_versions.append(closed)

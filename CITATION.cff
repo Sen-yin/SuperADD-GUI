@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "SuperADD"
+# This repository is a fork of the original SuperADD. The URL points at the
+# upstream project, because the work being cited is theirs.
 url: "https://github.com/LukasRoom/SuperADD"
 authors:
   - family-names: "Roming"

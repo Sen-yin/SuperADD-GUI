@@ -18,8 +18,31 @@ def get_dir(key: str) -> Path:
         return get_root() / config_value
 
 def get_weights_path(model_name: str) -> Path:
-    weights_path = glob(os.path.join(get_dir('dino_weights_dir'), f'{model_name}_pretrain_*.pth'))[0]
-    return Path(weights_path)
+    """Locate the pretrained weight file for a backbone.
+
+    Args:
+        model_name: The backbone factory name, e.g. ``dinov3_vith16plus``.
+
+    Returns:
+        The path of the weight file.
+
+    Raises:
+        FileNotFoundError: When no weight file for that backbone is present.
+            The message says which file is missing, because the glob used to
+            fail with a bare ``IndexError``.
+    """
+    matches = glob(os.path.join(
+        get_dir('dino_weights_dir'), f'{model_name}_pretrain_*.pth'))
+    if not matches:
+        expected = f'{model_name}_pretrain_*.pth'
+        raise FileNotFoundError(
+            f'未找到 {model_name} 的权重文件。\n'
+            f'请把权重放到：{get_dir("dino_weights_dir")}\n'
+            f'文件名应形如：{expected}\n'
+            f'可从 https://dl.fbaipublicfiles.com/dinov3/{model_name}/ 下载。\n'
+            f'也可以运行 python tools/download_backbone_weights.py --download 自动下载。'
+        )
+    return Path(matches[0])
 
 def get_model_path(category: str) -> Path:
     models_dir = get_dir('models_dir')

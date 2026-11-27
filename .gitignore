@@ -52,6 +52,15 @@ predictions/*
 results/*
 models/*
 !models/.gitkeep
+.downloads/
 *.tiff
 *.tar.gz
 *.zip
+
+# Screenshot / scratch output produced by tools/
+gui_shots/
+icon_sheet.png
+
+# Trained models written to the project root by a stray run.
+model.json
+model.npz

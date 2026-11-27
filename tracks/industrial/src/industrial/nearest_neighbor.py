@@ -12,6 +12,11 @@ def nearest_neighbors(features_query, features_key, knn_neighbors, normalize=Fal
 
     dists_full = torch.cdist(features_query, features_key, compute_mode='use_mm_for_euclid_dist')  # [Nq, Nk] Fast GEMM-based distance computation
 
+    # Clamp k to the number of available keys. With small datasets the subsampling
+    # subsets can be smaller than the requested knn_neighbors, which would make
+    # torch.topk fail with "selected index k out of range".
+    knn_neighbors = min(knn_neighbors, dists_full.shape[-1])
+
     topk_vals, topk_idx = torch.topk(
         dists_full,
         k=knn_neighbors,
@@ -43,12 +48,14 @@ def subsampling_distance_based_fast(features, target_number_of_samples, device, 
 
     # perform subsample iteratively on random subsets of the data to speed up the nearest neighbor search
     keep_mask_total = np.full(len(features), False)
-    size_of_subsets = int(1 / iterations * len(features))  # Size of subsets
-    target_to_keep_subset = target_number_of_samples // iterations  # Target number of samples to keep from each subset
+    size_of_subsets = max(1, int(1 / iterations * len(features)))  # Size of subsets
+    target_to_keep_subset = max(1, target_number_of_samples // iterations)  # Target number of samples to keep from each subset
 
     for i in range(iterations):
 
         candidate_indices = np.where(np.invert(keep_mask_total))[0]
+        if len(candidate_indices) == 0:
+            break
         indices = np.random.choice(candidate_indices, size=min(size_of_subsets, len(candidate_indices)),
                                    replace=False)  # Randomly select a subset of candidates for this iteration
         keep_mask_subset = subsample(features[indices], target_to_keep_subset)

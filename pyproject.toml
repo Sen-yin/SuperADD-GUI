@@ -2,10 +2,55 @@
 name = "vand-super-add"
 version = "0.1.0"
 description = "Super ADD submission for the VAND 4.0 Challenge"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.12"
+# GUI dependencies. The core CLI pipeline (tracks/industrial) does not need
+# these; only the desktop application does.
+dependencies = [
+    "PyQt5==5.15.11",
+    # PyQt5 5.15.11 pulls in a Qt runtime that still ships a Windows
+    # wheel. Newer PyQt5 releases have dropped the Windows wheel for
+    # ``pyqt5-qt5``, which makes a clean install impossible there.
+    "pyqt5-qt5==5.15.2",
+    "pyqtgraph>=0.14.0",
+    "numpy>=2.4.4",
+    "opencv-python>=4.13.0.92",
+    "torch>=2.11.0",
+    "torchvision==0.26.0",
+    "dinov3",
+    "scikit-learn>=1.8.0",
+    "pillow>=10.0.0",
+    # The weight converter reads HuggingFace-format checkpoints, which
+    # are safetensors files.
+    "safetensors>=0.4.0",
+]
+
+[project.scripts]
+superadd-gui = "main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
 members = ["utils", "tracks/industrial"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://mirror.nju.edu.cn/pytorch/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# The UI tests need a real QApplication. The offscreen platform plugin is
+# set by ``conftest.py``, which is loaded before any test module — it has
+# to be done there rather than here, because the plugin has to be in place
+# before PyQt5 is imported.
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

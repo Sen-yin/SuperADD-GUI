@@ -4,10 +4,46 @@ import numpy as np
 from torchvision import transforms
 from industrial.paths import get_root_config, get_dataset_path, get_model_path
 
+#: How many transformer blocks each DINOv3 backbone has.
+#:
+#: A feature layer past the end of the backbone makes the model fail
+#: halfway through the run, so it is checked up front.
+BACKBONE_BLOCKS = {
+    'dinov3_vits16plus': 12,
+    'dinov3_vitb16': 12,
+    'dinov3_vitl16': 24,
+    'dinov3_vitl16plus': 24,
+    'dinov3_vith16plus': 32,
+}
+
+
+def validate_config(config: dict) -> list[str]:
+    """Return the problems with the config (empty means valid)."""
+    problems = []
+
+    backbone = config.get('backbone')
+    blocks = BACKBONE_BLOCKS.get(backbone)
+    if blocks is None:
+        problems.append(
+            f'未知的骨干网络 {backbone!r}，可用：{", ".join(BACKBONE_BLOCKS)}')
+        return problems
+
+    layers = config.get('layers') or []
+    too_high = [x for x in layers if x >= blocks]
+    if too_high:
+        problems.append(
+            f'特征层 {too_high} 超出 {backbone} 的层数范围（0-{blocks - 1}）')
+
+    return problems
+
 
 def main() -> None:
 
     config = get_root_config()
+
+    problems = validate_config(config)
+    if problems:
+        raise SystemExit('配置有误：\n  - ' + '\n  - '.join(problems))
 
     dataset_path = get_dataset_path('mvtec_ad_2')
 

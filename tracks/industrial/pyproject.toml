@@ -36,7 +36,12 @@ dinov3 = { git = "https://github.com/facebookresearch/dinov3" }
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
+url = "https://mirror.nju.edu.cn/pytorch/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "local-wheels"
+url = "file:///C:/Users/Admin/Desktop/SuperADD/.downloads"
 explicit = true
 
 

@@ -1,5 +1,7 @@
 Unless explicitly stated otherwise, all files in this project are licensed under the terms described in the LICENSE file in this repository.
 
+This repository is a fork of https://github.com/LukasRoom/SuperADD. The original SuperADD — the algorithm, the model, the command-line pipeline under tracks/ and utils/, and the pretrained models — is the work of its authors, as described in their publication (arXiv:2605.14808). Those parts are unchanged and remain under the original license in the LICENSE file (CC BY-NC 4.0). The PyQt5 desktop application under src/ was added in this fork.
+
 Any source code or other content that is subject to different licensing terms is clearly marked in the file itself or in accompanying documentation.
 Third party licenses are located in the ./third_party_licenses/ directory.
 
