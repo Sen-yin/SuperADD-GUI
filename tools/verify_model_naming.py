@@ -15,14 +15,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import torch  # noqa: F401  (must precede the Qt imports on Windows)
-from PyQt5.QtCore import QEventLoop, QTimer  # noqa: E402
-from PyQt5.QtWidgets import QApplication  # noqa: E402
+from PyQt5.QtCore import QEventLoop, QTimer
+from PyQt5.QtWidgets import QApplication
 
-from src.controllers.train import TrainController  # noqa: E402
-from src.core.dataset import DatasetLayout, discover_dataset  # noqa: E402
-from src.core.model_naming import extract_timestamp, is_timestamped  # noqa: E402
-from src.core.model_registry import ModelRegistry  # noqa: E402
-from src.engine.trainer import TrainConfig  # noqa: E402
+from src.controllers.train import TrainController
+from src.core.dataset import DatasetLayout, discover_dataset
+from src.core.model_naming import extract_timestamp, is_timestamped
+from src.core.model_registry import ModelRegistry
+from src.engine.trainer import TrainConfig
 
 DATASET = Path("C:/Users/Admin/Desktop/连接法兰模型")
 SCRATCH = ROOT / ".downloads" / "naming_e2e"

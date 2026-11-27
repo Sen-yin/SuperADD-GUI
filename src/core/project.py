@@ -54,8 +54,8 @@ class ProjectConfig:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "ProjectConfig":
-        known = {f for f in cls.__dataclass_fields__}
+    def from_dict(cls, d: dict) -> ProjectConfig:
+        known = set(cls.__dataclass_fields__)
         payload = {k: v for k, v in d.items() if k in known}
         threshold = payload.get("detection_threshold")
         if not isinstance(threshold, (int, float)) or isinstance(threshold, bool):
@@ -158,7 +158,7 @@ class ProjectManager:
         return pm
 
     @classmethod
-    def open(cls, project_dir: Path | str) -> "ProjectManager":
+    def open(cls, project_dir: Path | str) -> ProjectManager:
         """Open an existing project. Raises ``FileNotFoundError`` if invalid."""
         pm = cls(project_dir)
         if not pm.config_path.exists():
@@ -168,7 +168,12 @@ class ProjectManager:
 
         data = read_json(pm.config_path)
         if not isinstance(data, dict):
-            raise ValueError(f"项目配置损坏: {pm.config_path}")
+            # A corrupt config file is bad *content*, not a wrong type
+            # argument — ``TypeError`` would send the caller looking for a
+            # programming mistake that is not there.
+            raise ValueError(
+                f"项目配置损坏: {pm.config_path}"
+            )
         pm.config = ProjectConfig.from_dict(data)
         pm.models_dir.mkdir(parents=True, exist_ok=True)
         pm.results_dir.mkdir(parents=True, exist_ok=True)

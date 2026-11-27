@@ -131,7 +131,7 @@ class TrainController:
         try:
             dataset = ImageDataset(holdout)
             tensors = dataset.load_all()
-        except Exception as exc:  # noqa: BLE001 - evaluation is best-effort
+        except Exception as exc:
             logger.warning("Hold-out evaluation failed to load images: %s", exc)
             return {}
 
@@ -141,10 +141,10 @@ class TrainController:
         try:
             detector = Detector(model)
             results = []
-            for path, tensor in zip(holdout, tensors):
+            for path, tensor in zip(holdout, tensors, strict=False):
                 result = detector.detect(tensor, str(path))
                 results.append(result)
-        except Exception as exc:  # noqa: BLE001 - evaluation is best-effort
+        except Exception as exc:
             logger.warning("Hold-out evaluation failed: %s", exc)
             return {}
 

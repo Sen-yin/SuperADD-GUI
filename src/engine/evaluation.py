@@ -59,8 +59,8 @@ class EvaluationReport:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "EvaluationReport":
-        known = {f for f in cls.__dataclass_fields__}
+    def from_dict(cls, d: dict[str, Any]) -> EvaluationReport:
+        known = set(cls.__dataclass_fields__)
         payload = {k: v for k, v in d.items() if k in known}
         for key in ("normal_scores", "abnormal_scores"):
             val = payload.get(key)

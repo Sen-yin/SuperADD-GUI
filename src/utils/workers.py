@@ -284,6 +284,6 @@ class TestWorker(BaseWorker):
             buffer = io.BytesIO()
             Image.fromarray(overlay).save(buffer, format="PNG")
             return buffer.getvalue()
-        except Exception as exc:  # noqa: BLE001 - best effort
+        except Exception as exc:
             logger.warning("Failed to render overlay: %s", exc)
             return None

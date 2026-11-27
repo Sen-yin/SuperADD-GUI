@@ -19,10 +19,10 @@ class TestDiscoverSplitLayout:
         assert len(layout.val_images) == len(heldout)
 
     def test_excludes_test_private_from_training(self, dataset_dir):
-        root, train_images, _heldout = dataset_dir
+        root, _train_images, heldout = dataset_dir
         layout = discover_dataset(root)
         train_names = {p.name for p in layout.train_images}
-        heldout_names = {p.name for p in _heldout}
+        heldout_names = {p.name for p in heldout}
         assert train_names.isdisjoint(heldout_names)
 
     def test_holds_out_the_expected_count(self, dataset_dir):
@@ -181,7 +181,7 @@ class TestImageDataset:
         parallel = ImageDataset(paths, workers=4).load_all()
 
         assert len(sequential) == len(parallel) == 6
-        for a, b in zip(sequential, parallel):
+        for a, b in zip(sequential, parallel, strict=False):
             assert torch.equal(a, b)
 
     def test_progress_callback_reports_each_image(self, tmp_path, make_image):

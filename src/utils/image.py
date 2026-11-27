@@ -63,7 +63,7 @@ def is_processable(path: Path | str, min_side: int) -> bool:
     """
     try:
         width, height = image_size(path)
-    except Exception as exc:  # noqa: BLE001 - any decode failure disqualifies
+    except Exception as exc:
         logger.debug("Unreadable image %s: %s", path, exc)
         return False
     return width >= min_side and height >= min_side

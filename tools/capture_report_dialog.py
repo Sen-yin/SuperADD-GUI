@@ -9,11 +9,10 @@ sys.path.insert(0, str(ROOT))
 
 # Torch must be imported before Qt: loading the CUDA DLLs after the Qt
 # libraries fail with "DLL initialization routine failed" on Windows.
-import torch  # noqa: E402, F401
+import torch  # noqa: F401
+from PyQt5.QtWidgets import QApplication
 
-from PyQt5.QtWidgets import QApplication  # noqa: E402
-
-from src.core.train_report import StageMetrics, build_report  # noqa: E402
+from src.core.train_report import StageMetrics, build_report
 
 
 def main() -> int:
@@ -53,8 +52,8 @@ def main() -> int:
             for i in range(23)
         ] + [
             StageMetrics(stage="subsample", index=i, total=4,
-                         value=1000.0, label=f"层 {l} 的记忆库大小")
-            for i, l in enumerate([7, 15, 23, 31])
+                         value=1000.0, label=f"层 {layer} 的记忆库大小")
+            for i, layer in enumerate([7, 15, 23, 31])
         ] + [
             StageMetrics(stage="threshold", index=i, total=3,
                          value=v, label="当前峰值分数")

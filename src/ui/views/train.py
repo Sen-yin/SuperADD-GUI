@@ -64,7 +64,7 @@ def _weights_dir() -> Path | None:
         from industrial.paths import get_dir
 
         return Path(get_dir("dino_weights_dir"))
-    except Exception:  # noqa: BLE001 - the panel must not break over this
+    except Exception:
         return None
 
 

@@ -236,7 +236,7 @@ def _download_to(
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             _fetch_once(url, part, on_progress, context)
-        except Exception as exc:  # noqa: BLE001 - retried below
+        except Exception as exc:
             last_error = exc
             logger.warning(
                 "Download attempt %d/%d for %s failed: %s",
@@ -390,7 +390,7 @@ def ensure_weights(
                 raw.unlink(missing_ok=True)
             else:
                 _download_to(source.url, target, on_progress, insecure)
-        except Exception as exc:  # noqa: BLE001 - try the next source
+        except Exception as exc:
             errors.append(f"{source.name}: {exc}")
             logger.warning("Source %s failed for %s: %s", source.name, key, exc)
             continue

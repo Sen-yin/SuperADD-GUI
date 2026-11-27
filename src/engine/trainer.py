@@ -166,7 +166,7 @@ class TrainConfig:
             problems.append("evaluation_downscale 必须 ≥ 1")
         if not self.layers:
             problems.append("至少需要选择一个特征层")
-        elif not any(0 <= layer for layer in self.layers):
+        elif not any(layer >= 0 for layer in self.layers):
             problems.append("特征层编号不能为负数")
         else:
             # A layer index past the end of the backbone crashes the model
@@ -385,7 +385,7 @@ class Trainer:
             x = x.to(model.device)[None]
             x = model.augmented_preprocessing(x)
             prediction = model.patch_exec(x, model.backbone)
-            for layer, embedding in zip(model.layers, prediction):
+            for layer, embedding in zip(model.layers, prediction, strict=False):
                 prototype_embeddings[layer].append(
                     embedding.reshape(-1, embedding.shape[-1])
                 )
@@ -515,7 +515,7 @@ class Trainer:
             allocated = torch.cuda.memory_allocated()
             reserved = torch.cuda.memory_reserved()
             peak = torch.cuda.max_memory_allocated()
-        except Exception:  # noqa: BLE001 - telemetry must never break a run
+        except Exception:
             return
 
         self._memory_samples += 1

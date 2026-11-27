@@ -147,7 +147,7 @@ class TestUnregisteredModelDiscovery:
         run_dir = models_dir / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
         (run_dir / "model.json").write_text(
-            '{"constructor": {}, "trained": {"threshold": %s}}' % threshold,
+            f'{{"constructor": {{}}, "trained": {{"threshold": {threshold}}}}}',
             encoding="utf-8",
         )
         (run_dir / "model.npz").write_bytes(b"fake")

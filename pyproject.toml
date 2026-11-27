@@ -54,3 +54,45 @@ pythonpath = ["."]
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+# The default set, plus the checks that catch the mistakes that actually
+# bite in this codebase. The rule set is pinned here so that a ruff
+# upgrade cannot silently change what ``ruff check`` reports.
+select = [
+    "E",   # pycodestyle
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "C4",  # comprehensions
+    "SIM", # simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    # Line length is reported by the formatter, not the linter.
+    "E501",
+    # The UI text and the Chinese comments use full-width punctuation,
+    # which is ambiguous to a Unicode linter but correct for the content.
+    "RUF001",
+    "RUF002",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The developer scripts in tools/ are one-off utilities: they read a
+# hardcoded path, print a lot and are not part of the shipped application.
+# They also import torch *before* the Qt modules on purpose — see the note
+# in src/_bootstrap.py about the Windows DLL clash — so their imports
+# cannot sit at the top of the file.
+"tools/*" = ["E402", "SIM115", "TRY004"]
+# The entry point has the same deliberate import order: torch first, Qt
+# second. Sorting the block would break the application on Windows.
+"main.py" = ["I001"]
+# The tests unpack fixtures they only need for the side effect of the
+# call, and use the percent format in a JSON fixture.
+"tests/*" = ["RUF059"]

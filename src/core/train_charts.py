@@ -400,7 +400,7 @@ def build_charts(
                 chart = builder(history, threshold)
             else:
                 chart = builder(history)
-        except Exception as exc:  # noqa: BLE001 - a broken chart must not break the UI
+        except Exception as exc:
             logger.warning("Could not build the %s chart: %s", builder.__name__, exc)
             continue
         if chart is None:

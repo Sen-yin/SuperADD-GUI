@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import torch  # noqa: F401  (must precede PyQt5 on Windows)
-
 from PyQt5.QtWidgets import QApplication
 
 from src.app import MainWindow

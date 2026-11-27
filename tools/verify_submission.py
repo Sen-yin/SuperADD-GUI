@@ -17,10 +17,9 @@ from pathlib import Path
 
 import numpy as np
 import tifffile
-from PIL import Image
-
 from industrial.submission import prepare_submission, validate_submission
 from industrial.types import Category, Split
+from PIL import Image
 
 EXPECTED_COUNTS = {
     Category.CAN: 321,

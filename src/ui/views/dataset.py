@@ -321,7 +321,7 @@ class DatasetPanel(QWidget):
             with Image.open(p) as img:
                 rgb = np.array(img.convert("RGB"))
             self._canvas.set_image(numpy_to_qpixmap(rgb))
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("Failed to load %s: %s", p, exc)
             self._canvas.set_image(None)
             self._clear_info()

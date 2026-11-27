@@ -108,8 +108,8 @@ class ModelInfo:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "ModelInfo":
-        known = {f for f in cls.__dataclass_fields__}
+    def from_dict(cls, d: dict[str, Any]) -> ModelInfo:
+        known = set(cls.__dataclass_fields__)
         payload = {k: v for k, v in d.items() if k in known}
         params = payload.get("params")
         metrics = payload.get("metrics")

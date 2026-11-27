@@ -24,7 +24,7 @@ class TestLoad:
         path = make_image(tmp_path / "a.png", size=(64, 48), color=(255, 255, 255))
         tensor = load_tensor(path)
         assert tensor.shape == (3, 48, 64)
-        assert 0.0 <= float(tensor.min())
+        assert float(tensor.min()) >= 0.0
         assert float(tensor.max()) <= 1.0
 
     def test_load_for_inference_returns_all_three(self, tmp_path, make_image):

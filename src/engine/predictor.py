@@ -16,14 +16,13 @@ Two things the raw model does not do:
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import cv2
 import numpy as np
 import torch
-
 from industrial.model import SuperADD
 from industrial.post_process import (
     erosion_on_binary_maps,

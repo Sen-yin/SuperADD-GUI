@@ -74,7 +74,7 @@ class StageMetrics:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> StageMetrics:
-        known = {f for f in cls.__dataclass_fields__}
+        known = set(cls.__dataclass_fields__)
         payload = {k: v for k, v in d.items() if k in known}
         value = payload.get("value")
         if not isinstance(value, (int, float)) or isinstance(value, bool):
@@ -138,7 +138,7 @@ class TrainReport:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> TrainReport:
-        known = {f for f in cls.__dataclass_fields__}
+        known = set(cls.__dataclass_fields__)
         payload = {k: v for k, v in d.items() if k in known}
         history = payload.get("history")
         payload["history"] = (

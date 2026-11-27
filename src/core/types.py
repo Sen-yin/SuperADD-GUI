@@ -43,7 +43,7 @@ class AnomalyRegion:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "AnomalyRegion":
+    def from_dict(cls, d: dict[str, Any]) -> AnomalyRegion:
         return cls(
             x=int(d["x"]),
             y=int(d["y"]),
@@ -90,7 +90,7 @@ class DetectionResult:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "DetectionResult":
+    def from_dict(cls, d: dict[str, Any]) -> DetectionResult:
         size = d.get("image_size", [0, 0])
         shape = d.get("map_shape", [0, 0])
         return cls(
@@ -126,7 +126,7 @@ class ImageSummary:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "ImageSummary":
+    def from_dict(cls, d: dict[str, Any]) -> ImageSummary:
         return cls(
             image_path=str(d["image_path"]),
             max_score=float(d.get("max_score", 0.0)),

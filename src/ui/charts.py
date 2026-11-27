@@ -98,7 +98,7 @@ def _draw_bars(pg, widget, chart: Chart) -> None:
         )
         widget.addItem(bars)
 
-        for index, (x, y) in enumerate(zip(series.xs, series.ys)):
+        for index, (x, _y) in enumerate(zip(series.xs, series.ys, strict=False)):
             label = (
                 chart.categories[index]
                 if index < len(chart.categories) else str(x)
@@ -207,7 +207,7 @@ class ChartGrid(QWidget):
             if name not in wanted:
                 self._remove(name)
 
-        for index, chart in enumerate(charts):
+        for chart in charts:
             widget = self._widgets.get(chart.name)
             if widget is None:
                 widget = render_chart(chart)

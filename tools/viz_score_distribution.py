@@ -1,12 +1,14 @@
 """Create a contact sheet showing normal vs abnormal score distributions."""
 import json
 
-import numpy as np
 import matplotlib
+import numpy as np
+
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-res = json.load(open('.downloads/user_results_full.json'))
+with open('.downloads/user_results_full.json', encoding='utf-8') as fh:
+    res = json.load(fh)
 
 n_scores = [r['am_max'] for r in res if r['label'] == '正常']
 a_scores = [r['am_max'] for r in res if r['label'] == '异常']
@@ -33,12 +35,10 @@ for r in res:
     if key not in sessions:
         sessions[key] = []
     sessions[key].append(r['am_max'])
-x_pos = 0
-for (label, sess), scores in sorted(sessions.items()):
+for x_pos, ((label, _sess), scores) in enumerate(sorted(sessions.items())):
     color = 'green' if label == '正常' else 'red'
     for s in scores:
         ax.scatter(x_pos, s, alpha=0.6, color=color, s=20)
-    x_pos += 1
 ax.axhline(thr, color='black', linestyle='--', linewidth=1, alpha=0.5)
 ax.set_ylabel('anomaly_max score')
 ax.set_title('By Session')
@@ -83,7 +83,8 @@ ABNORMAL (n={len(a_scores)}):
 AUROC: 0.9656
 '''
 ax.text(0.1, 0.5, stats_text, fontfamily='monospace', fontsize=11,
-        verticalalignment='center', bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+        verticalalignment='center',
+        bbox={'boxstyle': 'round', 'facecolor': 'wheat', 'alpha': 0.5})
 
 plt.tight_layout()
 plt.savefig('.downloads/full_results_analysis.png', dpi=100, bbox_inches='tight')

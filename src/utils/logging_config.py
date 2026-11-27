@@ -10,6 +10,7 @@ Log location: ``~/.superadd/logs/superadd.log``.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import logging.handlers
 import sys
@@ -46,10 +47,10 @@ def setup_logging(log_dir: Path | None = None) -> None:
 
     # Force UTF-8 on Windows so Chinese project/directory names render
     # correctly in modern terminals instead of raising UnicodeEncodeError.
-    try:
+    # ``reconfigure`` does not exist before Python 3.7 and is not
+    # implemented on every stream, hence the broad suppression.
+    with contextlib.suppress(AttributeError, OSError):
         sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
-    except (AttributeError, OSError):
-        pass
 
     console = logging.StreamHandler(sys.stderr)
     console.setLevel(logging.INFO)

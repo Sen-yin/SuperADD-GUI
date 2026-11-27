@@ -40,8 +40,8 @@ def main() -> None:
     for w in layout.warnings:
         print(f"   warning   : {w}")
 
-    train_imgs, w1 = validate_images(layout.train_images[:TRAIN_LIMIT])
-    val_imgs, w2 = validate_images(layout.val_images[:VAL_LIMIT])
+    train_imgs, _train_warnings = validate_images(layout.train_images[:TRAIN_LIMIT])
+    val_imgs, _val_warnings = validate_images(layout.val_images[:VAL_LIMIT])
     print(f"   using     : {len(train_imgs)} train / {len(val_imgs)} holdout")
 
     print()
@@ -96,7 +96,7 @@ def main() -> None:
     val_tensors = val_dataset.load_all()
 
     results = []
-    for path, tensor in zip(val_imgs, val_tensors):
+    for path, tensor in zip(val_imgs, val_tensors, strict=False):
         result = detector.detect(tensor, str(path))
         results.append(result)
         flag = "ANOMALY" if result.is_anomalous else "normal"
@@ -112,7 +112,7 @@ def main() -> None:
     # The holdout folder holds the defective samples, so all scores are
     # "abnormal" — compare against the training images for a real FPR.
     train_scores = []
-    for path, tensor in zip(train_imgs[:12], dataset.load_all()[:12]):
+    for path, tensor in zip(train_imgs[:12], dataset.load_all()[:12], strict=False):
         train_scores.append(detector.detect(tensor, str(path)).max_score)
 
     report = evaluate_scores(train_scores, [r.max_score for r in results], model.threshold)

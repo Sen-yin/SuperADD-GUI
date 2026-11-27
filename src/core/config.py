@@ -56,7 +56,7 @@ class AppConfig:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "AppConfig":
+    def from_dict(cls, d: dict) -> AppConfig:
         """Build a config from a dict, sanitizing each field.
 
         Every field is type-checked so a hand-edited or partially corrupted
@@ -112,7 +112,7 @@ class AppConfig:
         write_json(path, self.to_dict())
 
     @classmethod
-    def load(cls, path: Path | str = CONFIG_PATH) -> "AppConfig":
+    def load(cls, path: Path | str = CONFIG_PATH) -> AppConfig:
         data = read_json(path)
         if not isinstance(data, dict):
             return cls()

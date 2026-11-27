@@ -12,10 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.core.dataset import discover_dataset  # noqa: E402
-from src.core.train_report import build_report, load_report, write_report  # noqa: E402
-from src.engine.evaluation import evaluate_holdout  # noqa: E402
-from src.engine.predictor import Detector  # noqa: E402
+from src.core.dataset import discover_dataset
+from src.core.train_report import build_report, load_report, write_report
+from src.engine.evaluation import evaluate_holdout
+from src.engine.predictor import Detector
 
 
 def main() -> int:
@@ -92,14 +92,13 @@ def main() -> int:
 
 
 def _load(path: Path):
-    import torch
     from PIL import Image
     from torchvision import transforms
 
     try:
         with Image.open(path) as img:
             return transforms.ToTensor()(img.convert("RGB"))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         print("  skip", path.name, exc)
         return None
 

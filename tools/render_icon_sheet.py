@@ -36,7 +36,6 @@ def main() -> int:
 
     # torch before PyQt5 - see src/_bootstrap.py.
     import torch  # noqa: F401
-
     from PyQt5.QtCore import QRectF, Qt
     from PyQt5.QtGui import QColor, QFont, QImage, QPainter
     from PyQt5.QtWidgets import QApplication

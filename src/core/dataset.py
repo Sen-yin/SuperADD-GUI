@@ -391,7 +391,7 @@ def validate_images(
         try:
             with Image.open(path) as img:
                 width, height = img.size
-        except Exception as exc:  # noqa: BLE001 - any decode failure is a skip
+        except Exception as exc:
             warnings.append(f"{path.name}: 无法读取 ({exc})")
             continue
 
@@ -478,7 +478,7 @@ class ImageDataset:
                     progress(i, total)
                 try:
                     tensors.append(self._load_one(path))
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     logger.warning("Failed to load %s: %s", path, exc)
         else:
             # `map` preserves input order, so the result stays aligned with
@@ -490,7 +490,7 @@ class ImageDataset:
                         progress(i, total)
                     try:
                         tensors.append(future.result())
-                    except Exception as exc:  # noqa: BLE001
+                    except Exception as exc:
                         logger.warning(
                             "Failed to load %s: %s", self.images[i], exc
                         )
