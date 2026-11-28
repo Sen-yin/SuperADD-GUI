@@ -212,8 +212,9 @@ class MainWindow(QMainWindow):
 
         self._app_config.add_recent_project(str(project_path))
         self._app_config.last_dataset_dir = dataset_dir
-        self._app_config.save()
+        self._save_config()
         self._after_project_changed()
+        self._welcome.refresh()
         self._goto_tab("数据")
         self._set_status(f"项目已创建：{project_path}")
 
@@ -276,7 +277,7 @@ class MainWindow(QMainWindow):
         if not self._app_config.remove_recent_project(path):
             return
 
-        self._app_config.save()
+        self._save_config()
         self._welcome.refresh()
         self._set_status(f"已从最近列表移除 {name}")
 
@@ -290,6 +291,11 @@ class MainWindow(QMainWindow):
             return
 
         self._app_config.add_recent_project(path)
+        # Persist right away: the recent list is a promise that the project
+        # stays reachable, and a crash or a forced quit before the window
+        # closes must not lose it.
+        self._save_config()
+        self._welcome.refresh()
         self._after_project_changed()
         self._goto_tab("数据")
 
@@ -829,6 +835,17 @@ class MainWindow(QMainWindow):
             "width": geo.width(),
             "height": geo.height(),
         }
-        self._app_config.save(self._config_path)
+        self._save_config()
 
         super().closeEvent(event)
+
+    def _save_config(self) -> None:
+        """Write the app configuration to *this* window's config file.
+
+        The path matters: ``AppConfig.save()`` falls back to the global
+        ``~/.superadd/config.json``, which is not the file this window was
+        opened with. Saving to the wrong file would write the *test* or
+        *tool* window's state over the real user's settings — which is how
+        the recent-project list used to disappear.
+        """
+        self._app_config.save(self._config_path)

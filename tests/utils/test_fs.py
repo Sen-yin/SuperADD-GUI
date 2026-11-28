@@ -1,5 +1,7 @@
 """Tests for the filesystem helpers."""
 
+import pytest
+
 from src.utils.fs import (
     count_images,
     ensure_dir,
@@ -45,6 +47,32 @@ class TestJsonHelpers:
         write_json(path, {"名称": "正常"})
         assert "正常" in path.read_text(encoding="utf-8")
         assert read_json(path)["名称"] == "正常"
+
+    def test_the_write_leaves_no_temporary_file(self, tmp_path):
+        path = tmp_path / "data.json"
+        write_json(path, {"key": "value"})
+        assert [p.name for p in tmp_path.iterdir()] == ["data.json"]
+
+    def test_the_previous_file_survives_a_failed_write(self, tmp_path, monkeypatch):
+        """A write that blows up must not leave a truncated file behind."""
+        path = tmp_path / "data.json"
+        write_json(path, {"key": "old"})
+
+        def boom(*args, **kwargs):
+            raise OSError("disk full")
+
+        monkeypatch.setattr("src.utils.fs.os.replace", boom)
+        with pytest.raises(OSError):
+            write_json(path, {"key": "new"})
+
+        assert read_json(path) == {"key": "old"}
+        assert not (tmp_path / "data.json.tmp").exists()
+
+    def test_the_write_replaces_an_existing_file(self, tmp_path):
+        path = tmp_path / "data.json"
+        write_json(path, {"key": "old"})
+        write_json(path, {"key": "new"})
+        assert read_json(path) == {"key": "new"}
 
 
 class TestIterImages:

@@ -11,10 +11,12 @@ from pathlib import Path
 
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMenu,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -110,12 +112,23 @@ class WelcomePage(QWidget):
         recent_title.setStyleSheet(text_style("section"))
         recent_layout.addWidget(recent_title)
 
+        # The list is not capped any more, so it has to scroll once it
+        # outgrows the panel.
+        self._recent_scroll = QScrollArea()
+        self._recent_scroll.setWidgetResizable(True)
+        self._recent_scroll.setFrameShape(QFrame.NoFrame)
+        self._recent_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._recent_scroll.setMinimumHeight(160)
+
         self.recent_list = QWidget()
         self._recent_layout = QVBoxLayout(self.recent_list)
         self._recent_layout.setContentsMargins(0, 0, 0, 0)
         self._recent_layout.setSpacing(4)
-        recent_layout.addWidget(self.recent_list)
-        recent_layout.addStretch(1)
+        self._recent_layout.setAlignment(Qt.AlignTop)
+        self._recent_scroll.setWidget(self.recent_list)
+
+        recent_layout.addWidget(self._recent_scroll, 1)
+        recent_layout.addStretch(0)
 
         layout.addWidget(recent_panel, 1)
         self._rebuild_recent()
@@ -153,7 +166,25 @@ class WelcomePage(QWidget):
             btn.customContextMenuRequested.connect(
                 lambda pos, b=btn, p=path: self._show_context_menu(b, pos, p)
             )
+            if not self._project_exists(path):
+                # The folder is gone — the project was moved or deleted
+                # outside the app. Say so, so the entry is not mistaken
+                # for a working project.
+                btn.setText(f"{Path(path).name or path}（文件夹不存在）")
+                btn.setToolTip(f"{path}\n（文件夹不存在）")
+                btn.setStyleSheet(
+                    "text-align: left; padding-left: 10px; font-size: 12px;"
+                    "color: #9aa7b2;"
+                )
             self._recent_layout.addWidget(btn)
+
+    @staticmethod
+    def _project_exists(path: str) -> bool:
+        """Whether a recent-project entry still points at a real folder."""
+        try:
+            return Path(path).is_dir()
+        except OSError:
+            return False
 
     def recent_buttons(self) -> list[QPushButton]:
         """The buttons listing the recent projects, in display order."""

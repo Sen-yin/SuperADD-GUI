@@ -8,20 +8,29 @@ would create a second authority and cause last-writer-wins data loss).
 
 from __future__ import annotations
 
+import contextlib
+import logging
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.utils.fs import read_json, write_json
 
+logger = logging.getLogger(__name__)
+
 APP_HOME = Path.home() / ".superadd"
 CONFIG_PATH = APP_HOME / "config.json"
+
+#: Suffix of the backup copy kept next to the config file.
+BACKUP_SUFFIX = ".bak"
 
 
 @dataclass
 class AppConfig:
     """Global app settings persisted across sessions."""
 
-    # Recently opened project directories (most recent first, max 10).
+    # Recently opened project directories (most recent first). The list is
+    # not capped — an entry stays until the user removes it by hand.
     recent_projects: list[str] = field(default_factory=list)
 
     # Last-used dataset folder, offered as the default when creating a project.
@@ -109,21 +118,57 @@ class AppConfig:
         )
 
     def save(self, path: Path | str = CONFIG_PATH) -> None:
-        write_json(path, self.to_dict())
+        """Write the config to disk, keeping a backup copy next to it.
+
+        The backup is a mirror of the last successfully written config.
+        If the main file is ever damaged — a truncated write, a manual
+        edit, a disk problem — the settings can still be recovered from
+        it instead of being reset to the defaults.
+        """
+        p = Path(path)
+        write_json(p, self.to_dict())
+        with contextlib.suppress(OSError):
+            shutil.copy2(p, p.with_name(p.name + BACKUP_SUFFIX))
 
     @classmethod
     def load(cls, path: Path | str = CONFIG_PATH) -> AppConfig:
-        data = read_json(path)
-        if not isinstance(data, dict):
-            return cls()
-        return cls.from_dict(data)
+        """Load the config, falling back to the backup if it is corrupt.
+
+        A corrupt config file must never silently reset the user's
+        settings: the recent-project list is the thing they care about
+        most, and losing it because of a half-written file would be
+        indefensible. So the backup copy is tried before giving up.
+        """
+        p = Path(path)
+        data = read_json(p)
+        if isinstance(data, dict):
+            return cls.from_dict(data)
+
+        backup = p.with_name(p.name + BACKUP_SUFFIX)
+        data = read_json(backup)
+        if isinstance(data, dict):
+            logger.warning(
+                "Config file %s is unreadable; recovered from the backup %s",
+                p,
+                backup,
+            )
+            return cls.from_dict(data)
+
+        return cls()
 
     def add_recent_project(self, project_path: str) -> None:
-        """Push a project to the top of the recent list (dedup, max 10)."""
+        """Push a project to the top of the recent list.
+
+        The list is not capped: an entry stays until the user removes it
+        by hand. A project the user worked on must not fall off the list
+        just because they opened a few others in the meantime.
+
+        Args:
+            project_path: The project directory.
+        """
         if project_path in self.recent_projects:
             self.recent_projects.remove(project_path)
         self.recent_projects.insert(0, project_path)
-        self.recent_projects = self.recent_projects[:10]
 
     def remove_recent_project(self, project_path: str) -> bool:
         """Drop a project from the recent list.

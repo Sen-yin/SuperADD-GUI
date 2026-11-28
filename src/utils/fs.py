@@ -7,6 +7,7 @@ it can be tested without a display.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
@@ -43,12 +44,30 @@ def read_json(path: Path | str) -> Any | None:
 
 
 def write_json(path: Path | str, data: Any) -> None:
-    """Write JSON with UTF-8 encoding and stable, diff-friendly formatting."""
+    """Write JSON with UTF-8 encoding and stable, diff-friendly formatting.
+
+    The write is atomic: the data goes to a temporary file next to the
+    target and the temporary file is then renamed over it. A crash or a
+    full disk during the write therefore leaves the previous file intact
+    instead of truncating it — which matters for the config file, where
+    a truncated file means the user's settings are lost.
+    """
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8",
-    )
+    payload = json.dumps(data, indent=2, ensure_ascii=False)
+
+    tmp = p.with_name(f"{p.name}.tmp")
+    try:
+        tmp.write_text(payload, encoding="utf-8")
+        # ``os.replace`` is atomic on Windows and on POSIX, and it
+        # overwrites an existing target.
+        os.replace(tmp, p)
+    except OSError:
+        # Leave the original file alone if the write could not be
+        # completed — a half-written config is worse than a stale one.
+        with contextlib.suppress(OSError):
+            tmp.unlink()
+        raise
 
 
 def iter_images(folder: Path | str, recursive: bool = False) -> Iterator[Path]:

@@ -1,4 +1,5 @@
 """Tests for the main window — the composition root."""
+import json
 from pathlib import Path
 
 import pytest
@@ -480,3 +481,67 @@ class TestRecentProjectRemoval:
         window._on_recent_remove_confirmed(path)
 
         assert window._welcome.recent_buttons() == []
+
+
+class TestTheConfigIsWrittenWhereItBelongs:
+    """The window must only ever write to its own config file.
+
+    The bug this guards against: the removal handler called
+    ``AppConfig.save()`` without a path, which fell back to the global
+    ``~/.superadd/config.json``. Every test run — and every tool that
+    opened a window — therefore overwrote the real user's settings,
+    which is how the recent-project list kept disappearing.
+    """
+
+    def test_removing_an_entry_does_not_touch_the_global_config(
+        self, window, tmp_path, monkeypatch
+    ):
+        global_path = tmp_path / "global.json"
+        global_path.write_text(
+            '{"recent_projects": ["C:/real/user/project"]}', encoding="utf-8"
+        )
+        monkeypatch.setattr("src.core.config.CONFIG_PATH", global_path)
+
+        window._app_config.recent_projects = ["C:/tmp/some_test_project"]
+        window._on_recent_remove_confirmed("C:/tmp/some_test_project")
+
+        data = json.loads(global_path.read_text(encoding="utf-8"))
+        assert data["recent_projects"] == ["C:/real/user/project"]
+
+    def test_the_window_writes_to_its_own_config_file(self, window, tmp_path):
+        own = tmp_path / "config.json"
+        window._app_config.recent_projects = ["C:/tmp/kept"]
+        window._save_config()
+
+        data = json.loads(own.read_text(encoding="utf-8"))
+        assert data["recent_projects"] == ["C:/tmp/kept"]
+
+    def test_the_global_config_is_never_the_default_target(self, window, tmp_path):
+        """The window's own path is never the global default."""
+        from src.core.config import CONFIG_PATH
+
+        assert window._config_path != CONFIG_PATH
+
+    def test_opening_a_project_is_persisted_immediately(self, window, tmp_path):
+        """The list is written at once, not only when the window closes.
+
+        A crash or a forced quit between opening the project and closing
+        the window must not lose the entry.
+        """
+        project = tmp_path / "proj"
+        project.mkdir()
+        (project / "project.json").write_text("{}", encoding="utf-8")
+
+        window._open_project_path(str(project))
+
+        saved = json.loads(window._config_path.read_text(encoding="utf-8"))
+        assert str(project) in saved["recent_projects"]
+
+    def test_opening_a_project_updates_the_welcome_list(self, window, tmp_path):
+        project = tmp_path / "proj"
+        project.mkdir()
+        (project / "project.json").write_text("{}", encoding="utf-8")
+
+        window._open_project_path(str(project))
+
+        assert len(window._welcome.recent_buttons()) == 1

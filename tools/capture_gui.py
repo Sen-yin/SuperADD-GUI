@@ -76,7 +76,10 @@ def main() -> int:
     app = QApplication([])
     apply_theme(app)
 
-    window = MainWindow()
+    # The capture script must not touch the real user's settings — it
+    # would otherwise overwrite the recent-project list and the window
+    # geometry in ~/.superadd/config.json.
+    window = MainWindow(config_path=ROOT / ".downloads" / "capture_cfg.json")
     window.resize(1500, 940)
     window.show()
     app.processEvents()

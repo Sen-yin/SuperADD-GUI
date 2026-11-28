@@ -40,12 +40,14 @@ class TestAppConfig:
         assert cfg.recent_projects[1] == "/proj/b"
         assert len(cfg.recent_projects) == 2
 
-    def test_recent_projects_max_10(self):
+    def test_recent_projects_are_not_capped(self):
+        """An entry stays until the user removes it by hand."""
         cfg = AppConfig()
         for i in range(15):
             cfg.add_recent_project(f"/proj/{i}")
-        assert len(cfg.recent_projects) == 10
+        assert len(cfg.recent_projects) == 15
         assert cfg.recent_projects[0] == "/proj/14"
+        assert cfg.recent_projects[-1] == "/proj/0"
 
     def test_remove_recent_project_drops_the_entry(self):
         cfg = AppConfig()
@@ -134,3 +136,46 @@ class TestConfigSanitization:
         cfg = AppConfig.load(config_path)
         assert cfg.recent_projects == []
         assert cfg.panel_splitter_sizes == {}
+
+
+class TestConfigRecovery:
+    """A damaged config file must not take the user's settings with it."""
+
+    def test_a_corrupt_file_is_recovered_from_the_backup(self, tmp_path):
+        config_path = tmp_path / "config.json"
+
+        good = AppConfig(recent_projects=["/proj/keepme"])
+        good.save(config_path)
+
+        # The file gets truncated — a crash during a write.
+        config_path.write_text('{"recent_projects": ["/proj/keepme"], "window_geo', encoding="utf-8")
+
+        loaded = AppConfig.load(config_path)
+        assert loaded.recent_projects == ["/proj/keepme"]
+
+    def test_a_backup_is_kept_on_every_save(self, tmp_path):
+        config_path = tmp_path / "config.json"
+
+        AppConfig(recent_projects=["/proj/first"]).save(config_path)
+        AppConfig(recent_projects=["/proj/second"]).save(config_path)
+
+        backup = tmp_path / ("config.json.bak")
+        assert backup.exists()
+        data = json.loads(backup.read_text(encoding="utf-8"))
+        assert data["recent_projects"] == ["/proj/second"]
+
+    def test_the_backup_mirrors_the_current_config(self, tmp_path):
+        config_path = tmp_path / "config.json"
+        AppConfig(recent_projects=["/proj/only"]).save(config_path)
+
+        backup = tmp_path / ("config.json.bak")
+        data = json.loads(backup.read_text(encoding="utf-8"))
+        assert data["recent_projects"] == ["/proj/only"]
+
+    def test_a_missing_file_with_a_backup_still_loads(self, tmp_path):
+        config_path = tmp_path / "config.json"
+        AppConfig(recent_projects=["/proj/keepme"]).save(config_path)
+        config_path.unlink()
+
+        loaded = AppConfig.load(config_path)
+        assert loaded.recent_projects == ["/proj/keepme"]
